@@ -289,10 +289,10 @@ body {
   text-align: left;
   pointer-events: auto;
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              margin 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              padding 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hero-title-group {
@@ -886,6 +886,7 @@ body {
 
 /* Breakpoint(450px - 640px) */
 @media (min-width: 450px) and (max-width: 640px) {
+
   .item-lat,
   .item-lon,
   .item-tminus,
@@ -935,6 +936,7 @@ body {
 
 /* Breakpoint(640px - 920px) */
 @media (min-width: 640px) and (max-width: 920px) {
+
   .item-tminus,
   .divider-2 {
     display: none;
@@ -979,8 +981,8 @@ body {
   }
 }
 
-/* --------------
-| [DATA-SECTION] |
+/* ---------------
+  [DATA SECTION] |
 --------------- */
 .dossier-modal {
   position: fixed;
@@ -989,7 +991,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: clamp(6px, 2vmin, 1.5rem);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s ease;
@@ -1012,12 +1014,11 @@ body {
 .dossier-window {
   position: relative;
   z-index: 10;
-  width: 100%;
-  max-width: 1360px;
-  max-height: 90vh;
+  width: min(96vw, 1360px);
+  max-height: min(94vh, 94dvh);
   background: rgba(4, 12, 34, 0.92);
   border: 1px solid rgba(56, 189, 248, 0.38);
-  border-radius: 20px;
+  border-radius: clamp(12px, 2vw, 20px);
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 213, 255, 0.18);
   display: flex;
   flex-direction: column;
@@ -1036,7 +1037,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.1rem 1.8rem;
+  padding: clamp(8px, 1.4vh, 1.1rem) clamp(12px, 1.8vw, 1.8rem);
   border-bottom: 1px solid rgba(56, 189, 248, 0.2);
   background: rgba(2, 8, 24, 0.75);
 }
@@ -1044,7 +1045,7 @@ body {
 .dossier-header-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(6px, 1vw, 10px);
 }
 
 .dossier-title-stack {
@@ -1054,45 +1055,46 @@ body {
 
 .dossier-tag {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: clamp(0.82rem, 1.4vw, 1.5rem);
   font-weight: 900;
-  letter-spacing: 2.5px;
+  letter-spacing: clamp(1.2px, 0.2vw, 2.5px);
   color: #38bdf8;
   text-transform: uppercase;
 }
 
 .dossier-title {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: clamp(0.72rem, 1.25vw, 1.25rem);
   font-weight: 800;
-  letter-spacing: 2.5px;
+  letter-spacing: clamp(1px, 0.2vw, 2.5px);
   color: #ffffff;
   text-shadow: 0 0 15px rgba(0, 213, 255, 0.4);
 }
 
 .dossier-close-btn {
-  margin: 0 10px;
+  margin: 0 clamp(4px, 0.8vw, 10px);
   font-weight: 900;
   border: none;
   background: none;
   color: #38bdf8;
-  font-size: 1.5rem;
-  cursor: default;
-  transition: all 0.1s ease-in;
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  cursor: pointer;
+  transition: all 0.15s ease-in;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .dossier-close-btn:hover {
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.6);
+  transform: scale(1.1);
 }
 
 .dossier-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 450px;
-  gap: 1.8rem;
-  padding: 1.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(280px, 38vw, 540px)), 1fr));
+  gap: clamp(12px, 2vw, 1.8rem);
+  padding: clamp(10px, 2vw, 1.8rem);
   overflow-y: auto;
   flex: 1;
   font-family: var(--font-tech);
@@ -1118,15 +1120,15 @@ body {
 .column-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(6px, 1vw, 10px);
   font-family: var(--font-body);
   font-style: italic;
-  font-size: 1rem;
+  font-size: clamp(0.82rem, 1.1vw, 1rem);
   font-weight: 700;
-  letter-spacing: 1.8px;
+  letter-spacing: clamp(1px, 0.15vw, 1.8px);
   color: #38bdf8;
   text-transform: uppercase;
-  margin-bottom: 0.8rem;
+  margin-bottom: clamp(0.5rem, 1vh, 0.8rem);
   border-bottom: 1px solid rgba(56, 189, 248, 0.2);
   padding-bottom: 4px;
 }
@@ -1142,10 +1144,10 @@ body {
 .shuttle-3d-box {
   position: relative;
   width: 100%;
-  height: 250px;
+  height: clamp(160px, 26vh, 250px);
   background: radial-gradient(circle at 50% 50%, rgba(14, 55, 120, 0.25) 0%, rgba(1, 4, 14, 0.9) 80%);
   border: 1px solid rgba(56, 189, 248, 0.3);
-  border-radius: 14px;
+  border-radius: clamp(10px, 1.5vw, 14px);
   overflow: hidden;
   box-shadow: inset 0 0 25px rgba(0, 213, 255, 0.08);
 }
@@ -1172,7 +1174,7 @@ body {
   gap: 10px;
   background: rgba(2, 6, 20, 0.88);
   font-family: var(--font-tech);
-  font-size: 0.78rem;
+  font-size: clamp(0.68rem, 0.9vw, 0.78rem);
   letter-spacing: 2px;
   color: #38bdf8;
   transition: opacity 0.4s ease, visibility 0.4s ease;
@@ -1197,11 +1199,11 @@ body {
   background: rgba(2, 8, 26, 0.5);
   border: 1px solid rgba(56, 189, 248, 0.15);
   border-radius: 4px;
-  padding: 3px 8px;
+  padding: clamp(2px, 0.4vh, 3px) clamp(5px, 0.8vw, 8px);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: clamp(0.6rem, 0.8vw, 0.7rem);
   color: #7dd3fc;
-  letter-spacing: 1.5px;
+  letter-spacing: clamp(1px, 0.15vw, 1.5px);
 }
 
 .btn-reset-shuttle-cam {
@@ -1211,9 +1213,9 @@ body {
   background: rgba(2, 8, 26, 0.8);
   border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: clamp(3px, 0.5vh, 4px) clamp(6px, 1vw, 10px);
   font-family: var(--font-tech);
-  font-size: 0.72rem;
+  font-size: clamp(0.62rem, 0.8vw, 0.72rem);
   font-weight: 700;
   color: #38bdf8;
   letter-spacing: 1px;
@@ -1229,8 +1231,8 @@ body {
 .shuttle-info-box {
   background: rgba(6, 18, 44, 0.65);
   border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 14px;
-  padding: 1.3rem 1.5rem;
+  border-radius: clamp(10px, 1.5vw, 14px);
+  padding: clamp(10px, 1.6vw, 1.5rem);
   backdrop-filter: blur(16px);
 }
 
@@ -1238,39 +1240,39 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.6rem;
+  margin-bottom: clamp(0.4rem, 0.8vh, 0.6rem);
 }
 
 .shuttle-title-row h3 {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: clamp(0.88rem, 1.3vw, 1.05rem);
   font-weight: 800;
-  letter-spacing: 1.8px;
+  letter-spacing: clamp(1px, 0.15vw, 1.8px);
   color: #ffffff;
 }
 
 .shuttle-text {
   font-family: 'Verdana', sans-serif;
   font-style: italic;
-  font-size: 0.95rem;
-  line-height: 1.65;
-  letter-spacing: 0.5px;
+  font-size: clamp(0.76rem, 1.05vw, 0.95rem);
+  line-height: clamp(1.4, 2.2vh, 1.65);
+  letter-spacing: clamp(0.2px, 0.05vw, 0.5px);
   color: #cbd5e1;
-  margin-bottom: 1rem;
+  margin-bottom: clamp(0.6rem, 1.2vh, 1rem);
 }
 
 .shuttle-specs-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(100px, 14vw, 180px), 1fr));
+  gap: clamp(6px, 1vw, 0.75rem);
+  margin-bottom: clamp(0.7rem, 1.4vh, 1.2rem);
 }
 
 .spec-cell {
   background: rgba(2, 6, 20, 0.6);
   border: 1px solid rgba(56, 189, 248, 0.14);
-  border-radius: 8px;
-  padding: 10px 10px;
+  border-radius: clamp(6px, 0.8vw, 8px);
+  padding: clamp(6px, 1vh, 10px) clamp(6px, 1vw, 10px);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1279,16 +1281,16 @@ body {
 
 .spec-k {
   font-family: 'verdana', sans-serif;
-  font-size: 0.68rem;
+  font-size: clamp(0.58rem, 0.8vw, 0.68rem);
   color: #94a3b8;
-  letter-spacing: 1.8px;
+  letter-spacing: clamp(1px, 0.15vw, 1.8px);
   text-transform: uppercase;
 }
 
 .spec-v {
   font-family: var(--font-display);
-  font-size: 0.78rem;
-  letter-spacing: 1.2px;
+  font-size: clamp(0.68rem, 0.9vw, 0.78rem);
+  letter-spacing: clamp(0.8px, 0.12vw, 1.2px);
   color: #ffffff;
 }
 
@@ -1296,15 +1298,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px;
+  padding: clamp(8px, 1.2vh, 10px) clamp(12px, 1.6vw, 16px);
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(6, 26, 70, 0.7));
   border: 1px solid rgba(56, 189, 248, 0.4);
   border-radius: 8px;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: clamp(0.66rem, 0.9vw, 0.72rem);
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: clamp(1.2px, 0.15vw, 1.5px);
   text-decoration: none;
   text-transform: uppercase;
   transition: all 0.25s ease;
@@ -1318,7 +1320,7 @@ body {
 }
 
 .shuttle-launch-link .arrow {
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 1.2vw, 1rem);
   transition: transform 0.2s ease;
 }
 
@@ -1337,15 +1339,16 @@ body {
 .strata-tabs {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: clamp(3px, 0.6vw, 4px);
   flex-wrap: nowrap;
   overflow-x: auto;
   background: rgba(6, 16, 36, 0.45);
-  padding: 4px 6px;
-  border-radius: 24px;
+  padding: clamp(3px, 0.6vh, 4px) clamp(4px, 0.8vw, 6px);
+  border-radius: clamp(14px, 2.5vw, 24px);
   border: 1px solid rgba(56, 189, 248, 0.2);
   backdrop-filter: blur(12px);
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .strata-tabs::-webkit-scrollbar {
@@ -1356,16 +1359,16 @@ body {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
+  gap: clamp(4px, 0.8vw, 8px);
+  padding: clamp(4px, 0.6vh, 5px) clamp(6px, 1vw, 10px);
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: clamp(10px, 1.5vw, 16px);
   background: transparent;
   color: #94a3b8;
   font-family: var(--font-display);
-  font-size: 0.62rem;
+  font-size: clamp(0.54rem, 0.75vw, 0.62rem);
   font-weight: 600;
-  letter-spacing: 1.2px;
+  letter-spacing: clamp(0.8px, 0.12vw, 1.2px);
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -1373,7 +1376,7 @@ body {
 
 .strata-tab .tab-idx {
   font-family: var(--font-display);
-  font-size: 0.58rem;
+  font-size: clamp(0.5rem, 0.7vw, 0.58rem);
   color: #64748b;
   opacity: 1;
 }
@@ -1397,12 +1400,12 @@ body {
 
 .stratum-content-card {
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 1.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(240px, 30vw, 360px)), 1fr));
+  gap: clamp(10px, 1.8vw, 1.8rem);
   background: rgba(6, 18, 44, 0.65);
   border: 1px solid rgba(56, 189, 248, 0.22);
-  border-radius: 16px;
-  padding: 1.6rem;
+  border-radius: clamp(12px, 1.8vw, 16px);
+  padding: clamp(10px, 1.8vw, 1.6rem);
   flex: 1;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
 }
@@ -1411,14 +1414,14 @@ body {
 .stratum-visual-side {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: clamp(6px, 1vh, 0.8rem);
 }
 
 .stratum-image-frame {
   position: relative;
   width: 100%;
-  height: 270px;
-  border-radius: 12px;
+  height: clamp(140px, 25vh, 270px);
+  border-radius: clamp(8px, 1.2vw, 12px);
   overflow: hidden;
   border: 1px solid rgba(56, 189, 248, 0.3);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -1440,14 +1443,14 @@ body {
 
 .stratum-img-badge {
   position: absolute;
-  bottom: 12px;
-  left: 12px;
+  bottom: clamp(6px, 1vh, 12px);
+  left: clamp(6px, 1vw, 12px);
   background: rgba(2, 8, 26, 0.85);
   border: 1px solid #38bdf8;
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: clamp(3px, 0.5vh, 4px) clamp(6px, 1vw, 10px);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: clamp(0.62rem, 0.8vw, 0.72rem);
   font-weight: 700;
   color: #38bdf8;
   letter-spacing: 1px;
@@ -1456,7 +1459,7 @@ body {
 
 .stratum-img-caption {
   font-family: var(--font-tech);
-  font-size: 0.82rem;
+  font-size: clamp(0.72rem, 1vw, 0.82rem);
   color: #94a3b8;
   line-height: 1.45;
 }
@@ -1470,19 +1473,19 @@ body {
 
 .layer-pill {
   font-family: var(--font-tech);
-  font-size: 0.75rem;
+  font-size: clamp(0.62rem, 0.9vw, 0.75rem);
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: clamp(1.2px, 0.18vw, 2px);
   color: #38bdf8;
   text-transform: uppercase;
 }
 
 .stratum-title {
   font-family: var(--font-display);
-  font-size: 1.85rem;
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
   font-weight: 900;
   color: #ffffff;
-  letter-spacing: 2.5px;
+  letter-spacing: clamp(1.5px, 0.22vw, 2.5px);
   line-height: 1.15;
   margin: 0.2rem 0;
   text-shadow: 2px 3.5px 1px rgb(56, 19, 215);
@@ -1490,25 +1493,25 @@ body {
 
 .stratum-subtitle {
   font-family: var(--font-tech);
-  font-size: 0.85rem;
+  font-size: clamp(0.68rem, 1vw, 0.85rem);
   font-weight: 700;
-  letter-spacing: 1.8px;
+  letter-spacing: clamp(1px, 0.16vw, 1.8px);
   color: #38bdf8;
-  margin-bottom: 1rem;
+  margin-bottom: clamp(0.6rem, 1.2vh, 1rem);
 }
 
 .stratum-telemetry-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(100px, 14vw, 140px), 1fr));
+  gap: clamp(6px, 1vw, 0.75rem);
+  margin-bottom: clamp(0.7rem, 1.3vh, 1.1rem);
 }
 
 .telem-box {
   background: rgba(2, 6, 20, 0.65);
   border: 1px solid rgba(56, 189, 248, 0.16);
-  border-radius: 8px;
-  padding: 8px 12px;
+  border-radius: clamp(6px, 0.8vw, 8px);
+  padding: clamp(5px, 0.8vh, 8px) clamp(6px, 1vw, 12px);
   display: flex;
   flex-direction: column;
   text-align: center;
@@ -1517,96 +1520,52 @@ body {
 
 .t-label {
   font-family: 'Verdana', sans-serif;
-  font-size: 0.72rem;
+  font-size: clamp(0.58rem, 0.8vw, 0.72rem);
   color: #94a3b8;
-  letter-spacing: 1.25px;
+  letter-spacing: clamp(0.8px, 0.12vw, 1.25px);
 }
 
 .t-value {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: clamp(0.68rem, 0.9vw, 0.78rem);
   color: #ffffff;
-  letter-spacing: 1.5px;
+  letter-spacing: clamp(0.9px, 0.14vw, 1.5px);
 }
 
 .stratum-narrative {
   font-family: 'Verdana', sans-serif;
   font-style: italic;
-  font-size: 0.98rem;
-  line-height: 1.65;
-  letter-spacing: 0.15px;
+  font-size: clamp(0.76rem, 1.1vw, 0.98rem);
+  line-height: clamp(1.4, 2.2vh, 1.65);
+  letter-spacing: clamp(0.1px, 0.05vw, 0.15px);
   color: #cbd5e1;
-  margin-bottom: 1.1rem;
+  margin-bottom: clamp(0.6rem, 1.2vh, 1.1rem);
 }
 
 .phenom-label {
   font-family: var(--font-tech);
-  font-size: 0.74rem;
+  font-size: clamp(0.62rem, 0.85vw, 0.74rem);
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: clamp(1px, 0.14vw, 1.5px);
   color: #94a3b8;
   text-transform: uppercase;
-  margin-bottom: 0.5rem;
+  margin-bottom: clamp(0.3rem, 0.6vh, 0.5rem);
   display: block;
 }
 
 .phenom-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: clamp(5px, 0.8vw, 8px);
 }
 
 .p-chip {
   font-family: var(--font-tech);
-  font-size: 0.76rem;
+  font-size: clamp(0.62rem, 0.85vw, 0.76rem);
   color: #e0f2fe;
   background: rgba(8, 30, 70, 0.6);
   border: 1px solid rgba(56, 189, 248, 0.22);
-  padding: 4px 10px;
-  border-radius: 6px;
-  letter-spacing: 0.75px;
-}
-
-/* Modal Responsive */
-@media (max-width: 1120px) {
-  .dossier-body {
-    grid-template-columns: 1fr;
-    gap: 2rem;
-  }
-
-  .stratum-content-card {
-    grid-template-columns: 320px 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .dossier-modal {
-    padding: 0.8rem;
-  }
-
-  .dossier-header {
-    padding: 0.9rem 1.2rem;
-  }
-
-  .dossier-title {
-    font-size: 0.95rem;
-    letter-spacing: 1.5px;
-  }
-
-  .dossier-body {
-    padding: 1.2rem;
-  }
-
-  .stratum-content-card {
-    grid-template-columns: 1fr;
-    gap: 1.2rem;
-  }
-
-  .stratum-image-frame {
-    height: 200px;
-  }
-
-  .shuttle-specs-grid {
-    grid-template-columns: 1fr;
-  }
+  padding: clamp(3px, 0.5vh, 4px) clamp(6px, 1vw, 10px);
+  border-radius: clamp(4px, 0.6vw, 6px);
+  letter-spacing: clamp(0.4px, 0.08vw, 0.75px);
 }
