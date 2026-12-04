@@ -41,7 +41,8 @@ function updateLayerTitle(phase) {
   if (hudLayerTitle.textContent !== name) {
     hudLayerTitle.textContent = name;
     hudLayerTitle.classList.remove("layer-pulse");
-    void hudLayerTitle.offsetWidth; // Force CSS reflow to re-trigger glow animation
+    void hudLayerTitle.offsetWidth;
+    // Force CSS reflow to re-trigger glow animation
     hudLayerTitle.classList.add("layer-pulse");
   }
 }
@@ -513,7 +514,8 @@ const FINAL_PAGE_URL = "./Solar System/planet-structure/index_earth.html";
 let ANIMATION_DURATION = FINAL_TRANSITION_TIME;
 let isAnimPlaying = false;
 let animTime = 0.0;
-let currentAtmospherePhase = "troposphere"; // "troposphere", "stratosphere", "mesosphere", "thermosphere", or "exosphere"
+let currentAtmospherePhase = "troposphere";
+// "troposphere", "stratosphere", "mesosphere", "thermosphere", or "exosphere"
 let isTransitioning = false;
 let hasAutoPausedAtStratosphere = false;
 let hasAutoPausedAtMesosphere = false;
@@ -669,7 +671,7 @@ loader.load(
     loadedModel.rotation.set(0, -Math.PI / 2, 0);
     loadedModel.scale.setScalar(1.28);
     loadedModel.updateMatrixWorld(true);
-    
+
     const box = new THREE.Box3().setFromObject(loadedModel);
     const center = box.getCenter(new THREE.Vector3());
 
@@ -927,7 +929,7 @@ function startLaunchCountdown() {
     launchPulseDot.style.boxShadow = "0 0 14px #f59e0b";
   }
   if (missionPhaseLabel) {
-    missionPhaseLabel.textContent = "COUNTDOWN INITIATED // T-05s";
+    missionPhaseLabel.textContent = "COUNTDOWN INITIATED";
   }
   if (deckSubStatus) {
     deckSubStatus.textContent = "PRE-LAUNCH SYSTEMS CHECK";
@@ -996,9 +998,9 @@ function seekAnimation(targetTime) {
     ? "exosphere"
     : animTime >= THERMOSPHERE_START_TIME
       ? "thermosphere"
-    : animTime >= MESOSPHERE_START_TIME
-      ? "mesosphere"
-    : animTime >= STRATOSPHERE_START_TIME ? "stratosphere" : "troposphere";
+      : animTime >= MESOSPHERE_START_TIME
+        ? "mesosphere"
+        : animTime >= STRATOSPHERE_START_TIME ? "stratosphere" : "troposphere";
   if (targetPhase !== currentAtmospherePhase && !isTransitioning) {
     setAtmospherePhase(targetPhase);
   }
@@ -1090,7 +1092,7 @@ function updateTimelineUI(time, elapsed = 0) {
         if (time < 1.8) {
           missionPhaseLabel.textContent = `COUNTDOWN IN PROGRESS // T-0${remainingSec}s`;
         } else if (time < 3.8) {
-          missionPhaseLabel.textContent = `MAIN ENGINE IGNITION // T-0${remainingSec}s`;
+          missionPhaseLabel.textContent = `MAIN ENGINE IGNITION . T-0${remainingSec}s`;
         } else {
           missionPhaseLabel.textContent = `SRB IGNITION COMMENCED // T-01s`;
         }
@@ -1182,12 +1184,12 @@ function updateTimelineUI(time, elapsed = 0) {
   const altitudeKm = currentAtmospherePhase === "exosphere"
     ? 600.0 + ((time - EXOSPHERE_START_TIME) / (ANIMATION_DURATION - EXOSPHERE_START_TIME)) * 9400.0
     : currentAtmospherePhase === "thermosphere"
-    ? 85.0 + ((time - THERMOSPHERE_START_TIME) / (ANIMATION_DURATION - THERMOSPHERE_START_TIME)) * 515.0
-    : currentAtmospherePhase === "mesosphere"
-      ? 50.0 + ((time - MESOSPHERE_START_TIME) / (THERMOSPHERE_START_TIME - MESOSPHERE_START_TIME)) * 35.0
-    : currentAtmospherePhase === "stratosphere"
-      ? 12.0 + ((time - STRATOSPHERE_START_TIME) / (MESOSPHERE_START_TIME - STRATOSPHERE_START_TIME)) * 38.0
-    : time >= 5.0 ? ((time - 5.0) / (STRATOSPHERE_START_TIME - 5.0)) * 12.0 : 0.0;
+      ? 85.0 + ((time - THERMOSPHERE_START_TIME) / (ANIMATION_DURATION - THERMOSPHERE_START_TIME)) * 515.0
+      : currentAtmospherePhase === "mesosphere"
+        ? 50.0 + ((time - MESOSPHERE_START_TIME) / (THERMOSPHERE_START_TIME - MESOSPHERE_START_TIME)) * 35.0
+        : currentAtmospherePhase === "stratosphere"
+          ? 12.0 + ((time - STRATOSPHERE_START_TIME) / (MESOSPHERE_START_TIME - STRATOSPHERE_START_TIME)) * 38.0
+          : time >= 5.0 ? ((time - 5.0) / (STRATOSPHERE_START_TIME - 5.0)) * 12.0 : 0.0;
 
   // Synchronize Atmospheric Strata Hud
   strataSteps.forEach((step) => {
@@ -1244,6 +1246,7 @@ function updateTimelineUI(time, elapsed = 0) {
 
 function setCameraMode(mode) {
   cameraMode = mode;
+  document.body.classList.toggle("orbit-active", cameraMode === "free");
   if (cameraMode === "cinematic") {
     if (btnOrbitControl) {
       btnOrbitControl.classList.remove("active");
@@ -1575,13 +1578,13 @@ function drawAurora(ctx, w, h, elapsed) {
 
     for (let x = 0; x <= w; x += 20) {
       const wave = Math.sin(x * 0.003 + elapsed * rb.speed) * rb.amp1
-                 + Math.sin(x * 0.007 - elapsed * (rb.speed * 0.7)) * rb.amp2;
+        + Math.sin(x * 0.007 - elapsed * (rb.speed * 0.7)) * rb.amp2;
       ctx.lineTo(x, rb.yBase + wave);
     }
     ctx.lineTo(w, rb.yBase + 45);
     for (let x = w; x >= 0; x -= 20) {
       const wave = Math.sin(x * 0.003 + elapsed * rb.speed) * rb.amp1
-                 + Math.sin(x * 0.007 - elapsed * (rb.speed * 0.7)) * rb.amp2;
+        + Math.sin(x * 0.007 - elapsed * (rb.speed * 0.7)) * rb.amp2;
       ctx.lineTo(x, rb.yBase + wave + 30);
     }
     ctx.closePath();

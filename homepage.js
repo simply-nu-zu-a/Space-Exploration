@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "orbitalControls";
 import { GLTFLoader } from "gltfLoader";
+import { hardenOrbitControls } from "./Solar System/src/orbitGuard.js";
 // Earth's Atmospheric shaders in GLSL
 const vertexShader = `
 varying vec3 vNormalWorld;
@@ -393,9 +394,17 @@ window.addEventListener('resize', () => {
   updateTargetPosition();
 });
 
-// Animation frame request
+// Animation frame request (pauses when tab hidden or modal active)
+let homeAnimId = null;
+let isHomePaused = document.hidden;
+let isHomeContextLost = false;
+
 function animate() {
-  requestAnimationFrame(animate);
+  if (isHomePaused || isHomeContextLost) {
+    homeAnimId = null;
+    return;
+  }
+  homeAnimId = requestAnimationFrame(animate);
 
   const elapsedTime = performance.now() * 0.001;
   starMaterial.uniforms.uTime.value = elapsedTime;
@@ -419,7 +428,49 @@ function animate() {
   lightDirection.copy(directionalLight.position).normalize();
   renderer.render(scene, camera);
 }
-animate();
+
+function startHomeLoop() {
+  if (!isHomePaused && !isHomeContextLost && homeAnimId === null) {
+    homeAnimId = requestAnimationFrame(animate);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  isHomePaused = document.hidden;
+  if (isHomePaused) {
+    if (homeAnimId !== null) {
+      cancelAnimationFrame(homeAnimId);
+      homeAnimId = null;
+    }
+  } else {
+    startHomeLoop();
+  }
+});
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  isHomeContextLost = true;
+  if (homeAnimId !== null) {
+    cancelAnimationFrame(homeAnimId);
+    homeAnimId = null;
+  }
+}, false);
+
+canvas.addEventListener('webglcontextrestored', () => {
+  isHomeContextLost = false;
+  startHomeLoop();
+}, false);
+
+window.addEventListener('pagehide', () => {
+  if (homeAnimId !== null) cancelAnimationFrame(homeAnimId);
+  controls.dispose();
+  dayTexture.dispose();
+  nightTexture.dispose();
+  cloudsTexture.dispose();
+  renderer.dispose();
+});
+
+startHomeLoop();
 
 // Coordinated Universal Time Clock
 function initUIControls() {
@@ -651,7 +702,11 @@ function initShuttleViewer() {
   shuttleControls.minDistance = 3;
   shuttleControls.maxDistance = 90;
   shuttleControls.target.set(0, 0, 0);
+  hardenOrbitControls(shuttleControls);
   resetButton?.addEventListener("click", resetShuttlePosition);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => resizeShuttleViewer()).observe(container);
+  }
 
   // Sunset lighting
   const ambLight = new THREE.AmbientLight(0x2a183c, 0.55);
@@ -709,7 +764,8 @@ function initShuttleViewer() {
           shuttleMeshGroup.add(gltf.scene.clone(true));
         }
 
-        // Center the complete vehicle stack within shuttleMeshGroup
+        // Center the complete vehicle stack vertically upright facing camera (+Z)
+        shuttleMeshGroup.rotation.set(0, 0, 0);
         const bbox = new THREE.Box3().setFromObject(shuttleMeshGroup);
         const center = bbox.getCenter(new THREE.Vector3());
         const size = bbox.getSize(new THREE.Vector3());
@@ -717,9 +773,14 @@ function initShuttleViewer() {
         shuttleHomePosition = shuttleMeshGroup.position.clone();
         shuttleHomeRotation = shuttleMeshGroup.rotation.clone();
 
-        // Position camera to fit the orbiter nicely
-        const maxDim = Math.max(size.x, size.y, size.z) || 16;
-        shuttleCamera.position.set(maxDim * 0.95, maxDim * 0.65, maxDim * 1.35);
+        // Position camera straight-on from +Z to match upright dorsal view
+        const halfTanFov = Math.tan(THREE.MathUtils.degToRad(shuttleCamera.fov * 0.5));
+        const fillFraction = 0.84;
+        const aspect = shuttleCamera.aspect || 1;
+        const fitHeightDist = (size.y * 0.5) / (fillFraction * halfTanFov);
+        const fitWidthDist = (size.x * 0.5) / (fillFraction * halfTanFov * aspect);
+        const cameraZ = Math.max(fitHeightDist, fitWidthDist, size.z * 1.45);
+        shuttleCamera.position.set(0, 0, cameraZ);
         shuttleHomeCameraPosition = shuttleCamera.position.clone();
         shuttleControls.target.set(0, 0, 0);
         shuttleControls.update();
@@ -739,12 +800,13 @@ function initShuttleViewer() {
   }
 
   function renderShuttle() {
-    shuttleAnimFrameId = requestAnimationFrame(renderShuttle);
-
     const modal = document.getElementById("atmosphereModal");
-    if (!modal || !modal.classList.contains("open")) {
-      return; // Pause rendering when modal is closed
+    if (!modal || !modal.classList.contains("open") || document.hidden) {
+      shuttleAnimFrameId = null;
+      return;
     }
+
+    shuttleAnimFrameId = requestAnimationFrame(renderShuttle);
 
     if (shuttleControls) shuttleControls.update();
 
@@ -753,7 +815,13 @@ function initShuttleViewer() {
     }
   }
 
-  renderShuttle();
+  window.startShuttleRenderLoop = () => {
+    if (shuttleAnimFrameId === null) {
+      shuttleAnimFrameId = requestAnimationFrame(renderShuttle);
+    }
+  };
+
+  window.startShuttleRenderLoop();
 }
 
 function resizeShuttleViewer() {
@@ -764,6 +832,7 @@ function resizeShuttleViewer() {
   if (width === 0 || height === 0) return;
   shuttleCamera.aspect = width / height;
   shuttleCamera.updateProjectionMatrix();
+  shuttleRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   shuttleRenderer.setSize(width, height, false);
 }
 
@@ -787,6 +856,8 @@ function setupAtmosphereModal() {
 
     if (!shuttleRenderer) {
       initShuttleViewer();
+    } else if (typeof window.startShuttleRenderLoop === "function") {
+      window.startShuttleRenderLoop();
     }
     requestAnimationFrame(() => {
       resizeShuttleViewer();
@@ -800,6 +871,10 @@ function setupAtmosphereModal() {
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    if (shuttleAnimFrameId !== null) {
+      cancelAnimationFrame(shuttleAnimFrameId);
+      shuttleAnimFrameId = null;
+    }
     if (window.location.hash === "#data") {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -866,6 +941,9 @@ function setupAtmosphereModal() {
       const isCurrent = tab.getAttribute("data-layer") === layerKey;
       tab.classList.toggle("active", isCurrent);
       tab.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      if (isCurrent) {
+        tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     });
 
     if (stratumImage) {
