@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 
 <head>
@@ -8,56 +8,23 @@
     content="Earth 3D Telemetry HUD and Scientific Planetary Data Dossier - Space Exploration." />
   <title>Earth · Space Exploration</title>
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="../planet-design/style.css" />
-  <style>
-    /* 1-Second Page Entry Loading Fade-out Transition */
-    #pageLoadingTransition {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      z-index: 999999;
-      pointer-events: none;
-      opacity: 1;
-      animation: pageFadeOut 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: 0.1s;
-    }
-
-    @keyframes pageFadeOut {
-      0% {
-        opacity: 1;
-        visibility: visible;
-      }
-      99% {
-        opacity: 0;
-        visibility: visible;
-      }
-      100% {
-        opacity: 0;
-        visibility: hidden;
-      }
-    }
-  </style>
 </head>
 
 <body data-planet="earth">
-  <!-- Page Entry Fade-out Transition Overlay -->
+  
   <div id="pageLoadingTransition" aria-hidden="true"></div>
-  <!-------------------
-     [ CANVAS : SPACE ] |
-    -------------------->
+  
   <div class="space-ambient-glow" aria-hidden="true"></div>
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <canvas id="Earth"></canvas>
-  <!-----------------------
-     [ NAVIGATION SECTION ] |
-    ------------------------>
+  <!-- Navigation -->
   <nav class="navbar">
     <div class="logo" onclick="window.location.href = '../../index.html'">
       <img src="../../Assets/Rocket_Icon.png" onerror="this.src = '/Space Exploration/Assets/Rocket_Icon.png'"
@@ -67,7 +34,6 @@
       </div>
     </div>
 
-    <!-- Quick Planet Route Selector Strip -->
     <div class="nav-planet-strip">
       <a href="./index_sun.html" class="nav-planet-pill">00 SUN</a>
       <a href="./index_mercury.html" class="nav-planet-pill">01 MER</a>
@@ -89,18 +55,14 @@
       </a>
     </div>
   </nav>
-  <!-----------------
-     [ HERO SECTION ] |
-    ------------------>
+  <!-- Hero & Telemetry HUD -->
   <section class="planet-hero-section" id="heroSection">
     <div class="hud-section">
-      <!-- Toggle Information Button -->
-      <button class="info-btn" aria-label="Toggle Telemetry HUD">
-        <span class="info-dot">↪</span>
-        <span class="info-label">Telemetry HUD</span>
+      
+      <button class="info-btn btn-active-hidden" id="infoBtn" aria-label="Toggle Telemetry HUD" aria-controls="mainHud" aria-expanded="false">
+        <span class="info-label" id="infoLabel">Telemetry HUD</span>
       </button>
 
-      <!-- Left Detailed Telemetry Panel (Opens when clicking any info card) -->
       <aside class="detail-panel" id="detailPanel" aria-hidden="true">
         <div class="detail-header">
           <div class="detail-badge-group">
@@ -114,7 +76,6 @@
           </button>
         </div>
 
-        <!-- Pure Narrative Telemetry Story & Formulas (No Nested Boxes) -->
         <div class="detail-body-narrative" id="detailBodyNarrative">
           <p class="telemetry-narrative-para">
             Earth is mathematically modeled as an
@@ -144,15 +105,13 @@
         </div>
       </aside>
 
-      <!-- Right-Hand Side Planetary HUD Panel -->
-      <div class="content" id="mainHud">
+      <div class="content hud-collapsed" id="mainHud">
         <div class="hud-top-row">
           <div class="planet-badge">
             <span class="badge-tag">Planet 03</span>
             <span class="badge-line"></span>
           </div>
 
-          <!-- Moon Orbit Toggle Button -->
           <button class="moon-toggle-pill" id="moonToggleBtn" aria-label="Toggle Moon 3D Orbit">
             <span class="moon-pill-icon">☾</span>
             <span class="moon-pill-text">Moon</span>
@@ -160,25 +119,21 @@
           </button>
         </div>
 
-        <!-- Planet Title -->
         <h1 class="planet-title">EARTH</h1>
 
-        <!-- Planet Subtitle with Underline -->
         <div class="planet-subtitle-container">
           <span class="planet-subtitle">The Blue Planet</span>
           <div class="subtitle-line"></div>
         </div>
 
-        <!-- Heartfelt Poetry Description (Directly under Subtitle, No Box Container) -->
         <p class="planet-poetry-description">
           "From the vastness of space, we call it home."<br />
           Also the only astronomical object known to harbor Life, sustained by
           ocean and atmosphere.
         </p>
 
-        <!-- 2x3 Telemetry Metric Cards Grid -->
         <div class="earth-info">
-          <!-- 1. Diameter -->
+          
           <div class="info-card" data-metric="diameter" tabindex="0" role="button" aria-label="View Diameter Details">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
@@ -193,7 +148,6 @@
             </div>
           </div>
 
-          <!-- 2. Distance (Dynamic: Sun / Moon) -->
           <div class="info-card" data-metric="distance" id="cardDistance" tabindex="0" role="button"
             aria-label="View Distance Details">
             <div class="card-icon" id="distanceCardIcon">
@@ -210,7 +164,6 @@
             </div>
           </div>
 
-          <!-- 3. Surface Area -->
           <div class="info-card" data-metric="surface" tabindex="0" role="button"
             aria-label="View Surface Area Details">
             <div class="card-icon">
@@ -226,7 +179,6 @@
             </div>
           </div>
 
-          <!-- 4. Atmosphere composition -->
           <div class="info-card" data-metric="atmosphere" tabindex="0" role="button"
             aria-label="View Atmosphere Details">
             <div class="card-icon">
@@ -243,7 +195,6 @@
             </div>
           </div>
 
-          <!-- 5. Planetary Mass -->
           <div class="info-card" data-metric="mass" tabindex="0" role="button" aria-label="View Mass Details">
             <div class="card-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
@@ -258,7 +209,6 @@
             </div>
           </div>
 
-          <!-- 6. Orbital Period -->
           <div class="info-card" data-metric="orbit" tabindex="0" role="button"
             aria-label="View Orbital Period Details">
             <div class="card-icon card-icon-radar">
@@ -275,7 +225,6 @@
           </div>
         </div>
 
-        <!-- Next Destination Button -->
         <div class="rocket">
           <button class="next-mission-btn" onclick="window.location.href = './index_mars.html'">
             <img src="../../Assets/Icon_2.png" onerror="this.src = '/Space Exploration/Assets/Icon_2.png'"
@@ -287,7 +236,7 @@
         </div>
       </div>
     </div>
-    <!-- Scroll Down interaction -->
+    
     <div class="guide" id="scrollDataBtn" role="button" tabindex="0" aria-label="Explore Planetary Knowledge">
       <div class="mouse-device">
         <div class="mouse-scroll-dot"></div>
@@ -302,9 +251,7 @@
     </div>
   </section>
 
-     <!----------------------------
-     | [ PLANETARY DATA SECTION ] |
-     ----------------------------->
+  <!-- Planetary Data Section -->
   <section class="planet-data-section" id="dataSection">
     <header class="data-header-container">
       <div class="data-header-content">
@@ -324,7 +271,6 @@
       </div>
     </header>
 
-    <!-- Global Key Facts Bar -->
     <section class="data-metric-bar" aria-label="Global Planetary Key Facts">
       <div class="data-metric-box" data-metric-type="distance" role="button" tabindex="0"
         aria-label="Learn about Distance to Sun">
@@ -348,7 +294,6 @@
       </div>
     </section>
 
-    <!-- Dynamic Metric Explainer Drawer ("Planetary Insight") -->
     <div class="metric-explainer-drawer" id="metricExplainerDrawer" aria-live="polite" style="display: none;">
       <div class="explainer-card">
         <div class="explainer-top">
@@ -378,7 +323,7 @@
       </div>
     </div>
 
-    <!-- 3d Moon Showcase -->
+    <!-- Moon Showcase -->
     <section class="moon-showcase-section" id="moonShowcase" aria-label="Earth's Natural Satellite Moon Showcase">
       <header class="moon-showcase-header">
         <div class="data-tag-pill" id="moonSectionTag">Earth's Natural Satellite</div>
@@ -403,7 +348,6 @@
         </p>
       </header>
 
-      <!-- Dedicated Interactive 3D Moon Canvas Container -->
       <div class="moon-canvas-wrapper" id="moonCanvasWrapper">
         <span class="moon-carousel-indicator" id="moonCarouselCounter" style="display: none">01 / 01 · LUNA</span>
         <canvas id="MoonCanvas" aria-label="Interactive 3D Moon Model"></canvas>
@@ -413,11 +357,11 @@
       </div>
     </section>
 
-    <!-- Visual Section Divider -->
     <hr class="section-divider" aria-hidden="true">
 
-    <!-- Planetary Information -->
+    <!-- Planetary Dossier -->
     <main class="dossier-narrative-container">
+      
       <article class="data-narrative-topic">
         <h2 class="topic-heading">✦ 01. Subterranean Deep Biosphere & Extremophiles</h2>
         <p class="topic-paragraph">
@@ -486,7 +430,7 @@
       </article>
     </main>
 
-    <!-- Research Links -->
+    <!-- External Research Archives -->
     <section class="planet-external-archives" aria-label="External Research Archives and References">
       <div class="external-archives-header">
         <span class="archives-icon">🌐</span>
@@ -537,9 +481,7 @@
     </div>
   </section>
 
-   <!--------------------
-   | [ FOOTER SECTION ] |
-   --------------------->
+  <!-- Footer -->
   <footer class="planet-footer" id="planetFooter">
     <div class="footer-container">
       
@@ -565,7 +507,7 @@
           <span class="pill-arrow">→</span>
         </a>
       </nav>
-      
+
       <div class="footer-meta-cluster">
         <div class="footer-status-pill">
           <span class="status-pulse-dot"></span>
@@ -578,15 +520,13 @@
     </div>
   </footer>
 
-   <!----------------
-   | [ IMPORT MAP ] |
-   ----------------->
+  <!-- Scripts & 3D Scene -->
   <script type="importmap">
       {
         "imports": {
-          "three": "../node_modules/three/three.module.js",
-          "orbitalControls": "../node_modules/three/examples/OrbitControls.js",
-          "webgl": "../node_modules/three/examples/WebGL.js"
+          "three": "../node_modules/three/build/three.module.js",
+          "orbitalControls": "../node_modules/three/examples/jsm/controls/OrbitControls.js",
+          "webgl": "../node_modules/three/examples/jsm/capabilities/WebGL.js"
         }
       }
     </script>
