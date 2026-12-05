@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "orbitalControls";
 import WebGL from 'webgl';
+import { hardenOrbitControls } from "./orbitGuard.js";
 
 // ---------------------------------------------------------
 // Helper: 3D Canvas Badge Generator (Diameter & Surface Area)
@@ -311,6 +312,12 @@ export function createPlanetScene({
   if (!canvas) throw new Error("Canvas element not provided.");
 
   // 1. RENDERER INITIALIZATION
+  const getViewportDimensions = () => ({
+    width: Math.max(canvas.clientWidth || window.innerWidth, 1),
+    height: Math.max(canvas.clientHeight || window.innerHeight, 1)
+  });
+  const initialDims = getViewportDimensions();
+
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -318,7 +325,7 @@ export function createPlanetScene({
     powerPreference: "high-performance"
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(initialDims.width, initialDims.height, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -329,7 +336,7 @@ export function createPlanetScene({
   scene.background = new THREE.Color(0x01040a);
 
   // 3. CAMERA
-  const camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 0.1, 150);
+  const camera = new THREE.PerspectiveCamera(fov, initialDims.width / initialDims.height, 0.1, 150);
   camera.position.set(0, 0, cameraDistance);
 
   const isStar = (planetKey === "sun");
@@ -728,6 +735,7 @@ export function createPlanetScene({
   controls.dampingFactor = 0.05;
   controls.minDistance = 2.2;
   controls.maxDistance = 22.0;
+  hardenOrbitControls(controls);
 
   // =========================================================
   // 16. DYNAMIC CENTERING & DATA MODE LERPING
@@ -735,50 +743,113 @@ export function createPlanetScene({
   let targetGroupX = -0.55;
   let targetGroupY = 0.0;
   let targetScale = 1.0;
-  let isHudHiddenGlobal = false;
+  let isHudHiddenGlobal = document.querySelector('.content')?.classList.contains('hud-collapsed') ?? false;
+  const isWideRingSystem = hasRings && ringOuterRadius > 2.0;
 
   function updateLayoutTargets() {
+    const { width, height } = getViewportDimensions();
+    const aspect = width / height;
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    const aspect = window.innerWidth / window.innerHeight;
-    const inData = scrollY > window.innerHeight * 0.35;
+    const inData = scrollY > height * 0.35;
+    const isMobile = aspect < 1.0 || width < 860;
 
     if (inData) {
       targetGroupX = aspect > 1.25 ? 1.18 : (aspect > 0.85 ? 0.88 : 0.0);
       targetGroupY = aspect > 1.25 ? 0.10 : (aspect > 0.85 ? 0.18 : 0.35);
-      targetScale = aspect > 1.25 ? 0.62 : (aspect > 0.85 ? 0.52 : 0.42);
+      targetScale = aspect > 1.25 ? 0.62 : (aspect > 0.85 ? 0.52 : (isWideRingSystem ? 0.34 : 0.42));
     } else if (isHudHiddenGlobal) {
       targetGroupX = 0.0;
       targetGroupY = 0.0;
-      targetScale = 1.0;
+      targetScale = isMobile
+        ? (isWideRingSystem ? (aspect < 0.65 ? 0.36 : 0.50) : (aspect < 0.65 ? 0.58 : 0.68))
+        : 1.0;
+    } else if (aspect > 1.35) {
+      targetGroupX = -0.52;
+      targetGroupY = 0.0;
+      targetScale = isWideRingSystem ? 0.72 : 0.86;
+    } else if (aspect > 0.9) {
+      targetGroupX = -0.36;
+      targetGroupY = 0.0;
+      targetScale = isWideRingSystem ? 0.60 : 0.72;
     } else {
-      if (aspect > 1.35) {
-        targetGroupX = -0.55;
-        targetGroupY = 0.0;
-      } else if (aspect > 0.9) {
-        targetGroupX = -0.35;
-        targetGroupY = 0.0;
-      } else {
-        targetGroupX = 0.0;
-        targetGroupY = 0.45;
-      }
-      targetScale = 1.0;
+      targetGroupX = 0.0;
+      targetGroupY = aspect < 0.65 ? 0.56 : 0.46;
+      targetScale = isWideRingSystem
+        ? (aspect < 0.65 ? 0.24 : 0.34)
+        : (aspect < 0.65 ? 0.29 : (aspect < 0.85 ? 0.38 : 0.46));
     }
   }
   updateLayoutTargets();
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    updateLayoutTargets();
-  });
+  function updateScrollLockState(isHudHidden) {
+    if (!isHudHidden) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+  }
+  updateScrollLockState(isHudHiddenGlobal);
 
-  window.addEventListener('scroll', updateLayoutTargets, { passive: true });
+  function syncCanvasViewport() {
+    const { width, height } = getViewportDimensions();
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    updateLayoutTargets();
+  }
+
+  window.addEventListener('resize', syncCanvasViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncCanvasViewport);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncCanvasViewport).observe(canvas);
+  }
+
+  window.addEventListener('scroll', () => {
+    if (isHudHiddenGlobal) {
+      updateLayoutTargets();
+    }
+  }, { passive: true });
 
   window.addEventListener('hud-toggle', (e) => {
     isHudHiddenGlobal = e.detail.isHudHidden;
     updateLayoutTargets();
+    updateScrollLockState(isHudHiddenGlobal);
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (!isHudHiddenGlobal) {
+      const isInsideScrollable = e.target.closest && (e.target.closest('#mainHud') || e.target.closest('#detailPanel') || e.target.closest('.content'));
+      if (!isInsideScrollable) {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!isHudHiddenGlobal) {
+      const isInsideScrollable = e.target.closest && (e.target.closest('#mainHud') || e.target.closest('#detailPanel') || e.target.closest('.content'));
+      if (!isInsideScrollable) {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (!isHudHiddenGlobal) {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'BUTTON') {
+          if (!document.activeElement?.closest('.content')) {
+            e.preventDefault();
+          }
+        }
+      }
+    }
   });
 
   // Metric Selection Listener
@@ -813,14 +884,17 @@ export function createPlanetScene({
   // 17. ANIMATION LOOP (Using performance.now() to replace deprecated THREE.Clock)
   // =========================================================
   const startTime = performance.now();
-  let lastTime = startTime;
+  let mainAnimId = null;
+  let isScenePaused = document.hidden;
+  let isSceneContextLost = false;
 
   function animate() {
-    requestAnimationFrame(animate);
-    const now = performance.now();
-    const delta = (now - lastTime) * 0.001;
-    const elapsedTime = (now - startTime) * 0.001;
-    lastTime = now;
+    if (isScenePaused || isSceneContextLost) {
+      mainAnimId = null;
+      return;
+    }
+    mainAnimId = requestAnimationFrame(animate);
+    const elapsedTime = (performance.now() - startTime) * 0.001;
 
     controls.update();
 
@@ -854,8 +928,9 @@ export function createPlanetScene({
       obj.mesh.rotation.y += 0.01;
 
       if (obj.laserLine && isDistanceActive) {
-        const pts = [new THREE.Vector3(0, 0, 0), obj.mesh.position];
-        obj.laserLine.geometry.setFromPoints(pts);
+        const posAttr = obj.laserLine.geometry.attributes.position;
+        posAttr.setXYZ(1, obj.mesh.position.x, obj.mesh.position.y, obj.mesh.position.z);
+        posAttr.needsUpdate = true;
       }
     });
 
@@ -866,7 +941,49 @@ export function createPlanetScene({
 
     renderer.render(scene, camera);
   }
-  animate();
+
+  function startSceneLoop() {
+    if (!isScenePaused && !isSceneContextLost && mainAnimId === null) {
+      mainAnimId = requestAnimationFrame(animate);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    isScenePaused = document.hidden;
+    if (isScenePaused) {
+      if (mainAnimId !== null) {
+        cancelAnimationFrame(mainAnimId);
+        mainAnimId = null;
+      }
+    } else {
+      startSceneLoop();
+    }
+  });
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    isSceneContextLost = true;
+    if (mainAnimId !== null) {
+      cancelAnimationFrame(mainAnimId);
+      mainAnimId = null;
+    }
+  }, false);
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    isSceneContextLost = false;
+    syncCanvasViewport();
+    startSceneLoop();
+  }, false);
+
+  window.addEventListener('pagehide', () => {
+    if (mainAnimId !== null) cancelAnimationFrame(mainAnimId);
+    controls.dispose();
+    if (planetTexture) planetTexture.dispose();
+    if (bumpTexture) bumpTexture.dispose();
+    renderer.dispose();
+  });
+
+  startSceneLoop();
 
   // =========================================================
   // 18. STANDALONE DATA SECTION 3D MOON SHOWCASE ENGINE
@@ -961,6 +1078,7 @@ function initMultiMoonShowcaseEngine(showcaseMoons = [], planetKey = "earth") {
   moonControls.autoRotateSpeed = 0.85;
   moonControls.minPolarAngle = Math.PI * 0.28;
   moonControls.maxPolarAngle = Math.PI * 0.72;
+  hardenOrbitControls(moonControls);
 
   // ResizeObserver
   const handleMoonResize = () => {
@@ -1009,17 +1127,13 @@ function initMultiMoonShowcaseEngine(showcaseMoons = [], planetKey = "earth") {
     };
 
     if (mDef.texturePath) {
-      const tex = showcaseTextureLoader.load(mDef.texturePath);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, showcaseMaxAnisotropy);
-      standaloneMoonMat.map = tex;
+      standaloneMoonMat.map = getShowcaseMoonTexture(mDef);
       standaloneMoonMat.color.setHex(0xffffff);
     } else {
       standaloneMoonMat.map = generateProceduralMoonTexture(mDef.name || moonData.name, mDef.color || 0x94a3b8);
       standaloneMoonMat.color.setHex(mDef.color || 0x94a3b8);
     }
     standaloneMoonMat.roughness = mDef.roughness !== undefined ? mDef.roughness : 0.85;
-    standaloneMoonMat.needsUpdate = true;
     standaloneMoonMat.needsUpdate = true;
 
     // Optional scale variation (e.g. potato shape for Phobos)
@@ -1030,11 +1144,47 @@ function initMultiMoonShowcaseEngine(showcaseMoons = [], planetKey = "earth") {
     }
   });
 
+  let moonAnimId = null;
   function animateMoonShowcase() {
-    requestAnimationFrame(animateMoonShowcase);
-    if (!isMoonInView) return;
+    if (!isMoonInView || document.hidden) {
+      moonAnimId = null;
+      return;
+    }
+    moonAnimId = requestAnimationFrame(animateMoonShowcase);
     moonControls.update();
     moonRen.render(moonScene, moonCam);
   }
-  animateMoonShowcase();
+
+  function startMoonLoop() {
+    if (isMoonInView && !document.hidden && moonAnimId === null) {
+      moonAnimId = requestAnimationFrame(animateMoonShowcase);
+    }
+  }
+
+  if (window.IntersectionObserver) {
+    const loopObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) startMoonLoop();
+        else if (moonAnimId !== null) {
+          cancelAnimationFrame(moonAnimId);
+          moonAnimId = null;
+        }
+      });
+    }, { threshold: 0.05 });
+    loopObserver.observe(moonCanvasWrapper);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && moonAnimId !== null) {
+      cancelAnimationFrame(moonAnimId);
+      moonAnimId = null;
+    } else if (!document.hidden && isMoonInView) {
+      startMoonLoop();
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (moonAnimId !== null) cancelAnimationFrame(moonAnimId);
+    moonControls.dispose();
+    moonRen.dispose();
+  });
+  startMoonLoop();
 }

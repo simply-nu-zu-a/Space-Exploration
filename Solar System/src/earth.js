@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { OrbitControls } from "orbitalControls";
+import { hardenOrbitControls } from "./orbitGuard.js";
 
 // 1. ATMOSPHERE SHADERS (GLSL)
 const vertexShader = `
@@ -43,6 +44,12 @@ void main() {
 
 // 2. RENDERER INITIALIZATION
 const canvas = document.querySelector('#Earth');
+const getViewportDimensions = () => ({
+  width: Math.max(canvas.clientWidth || window.innerWidth, 1),
+  height: Math.max(canvas.clientHeight || window.innerHeight, 1)
+});
+const initialDims = getViewportDimensions();
+
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
@@ -50,7 +57,7 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: "high-performance"
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(initialDims.width, initialDims.height, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
@@ -59,7 +66,7 @@ renderer.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x01040a);
 
-const camera = new THREE.PerspectiveCamera(16.5, window.innerWidth / window.innerHeight, 0.1, 150);
+const camera = new THREE.PerspectiveCamera(16.5, initialDims.width / initialDims.height, 0.1, 150);
 camera.position.set(0, 0, 12);
 
 // 4. PLANETARY ROOT CONTAINER (Synchronized Tilt & Position Lerp)
@@ -70,19 +77,23 @@ earthGroup.rotation.x = THREE.MathUtils.degToRad(4.0);
 let targetGroupX = -0.55;
 let targetGroupY = 0.0;
 let targetGroupScale = 1.0;
-let isHudHiddenGlobal = false;
+let isHudHiddenGlobal = document.querySelector('.content')?.classList.contains('hud-collapsed') ?? false;
 let isDataMode = false;
 
 function updateTargetPosition() {
-  const aspect = window.innerWidth / window.innerHeight;
+  const { width, height } = getViewportDimensions();
+  const aspect = width / height;
   const scrollY = window.scrollY || window.pageYOffset || 0;
-  const scrollMax = Math.max(window.innerHeight * 0.92, 1);
+  const scrollMax = Math.max(height * 0.92, 1);
   const scrollProgress = Math.min(Math.max(scrollY / scrollMax, 0), 1);
 
   // Hero Mode parameters
-  let heroX = isHudHiddenGlobal ? 0.0 : (aspect > 1.35 ? -0.55 : (aspect > 0.9 ? -0.35 : 0.0));
-  let heroY = isHudHiddenGlobal ? 0.0 : (aspect > 0.9 ? 0.0 : 0.45);
-  let heroScale = 1.0;
+  const isMobile = aspect < 1.0 || width < 860;
+  let heroX = isHudHiddenGlobal ? 0.0 : (aspect > 1.35 ? -0.52 : (aspect > 0.9 ? -0.36 : 0.0));
+  let heroY = isHudHiddenGlobal ? 0.0 : (aspect > 0.9 ? 0.0 : (aspect < 0.65 ? 0.58 : 0.48));
+  let heroScale = isHudHiddenGlobal
+    ? (isMobile ? (aspect < 0.65 ? 0.58 : 0.68) : 1.0)
+    : (isMobile ? (aspect < 0.65 ? 0.29 : (aspect < 0.85 ? 0.38 : 0.46)) : (aspect <= 1.35 ? 0.70 : 0.82));
 
   // Data Mode parameters (Earth shifted right, pushed down, and scaled larger)
   let dataX = aspect > 1.25 ? 1.18 : (aspect > 0.85 ? 0.88 : 0.0);
@@ -97,16 +108,68 @@ function updateTargetPosition() {
   isDataMode = scrollProgress > 0.4;
 }
 updateTargetPosition();
+earthGroup.position.set(targetGroupX, targetGroupY, 0);
+earthGroup.scale.setScalar(targetGroupScale);
 scene.add(earthGroup);
+
+// Synchronize page scrolling lock with Telemetry HUD state
+function updateScrollLockState(isHudHidden) {
+  if (!isHudHidden) {
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+}
+
+// Initial state on load: synchronize scroll lock with HUD state
+updateScrollLockState(isHudHiddenGlobal);
 
 // Listen to HUD visibility toggles & scroll
 window.addEventListener('hud-toggle', (e) => {
   isHudHiddenGlobal = e.detail.isHudHidden;
   updateTargetPosition();
+  updateScrollLockState(isHudHiddenGlobal);
+  if (typeof updateMoonVisibility === 'function') {
+    updateMoonVisibility();
+  }
+});
+
+// Non-passive wheel & touchmove prevention to guarantee zero page scroll while HUD is on
+window.addEventListener('wheel', (e) => {
+  if (!isHudHiddenGlobal) {
+    const isInsideScrollable = e.target.closest && (e.target.closest('#mainHud') || e.target.closest('#detailPanel') || e.target.closest('.content'));
+    if (!isInsideScrollable) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
+
+window.addEventListener('touchmove', (e) => {
+  if (!isHudHiddenGlobal) {
+    const isInsideScrollable = e.target.closest && (e.target.closest('#mainHud') || e.target.closest('#detailPanel') || e.target.closest('.content'));
+    if (!isInsideScrollable) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
+
+window.addEventListener('keydown', (e) => {
+  if (!isHudHiddenGlobal) {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space'].includes(e.code)) {
+      const isInsideScrollable = e.target.closest && (e.target.closest('#mainHud') || e.target.closest('#detailPanel') || e.target.closest('.content'));
+      if (!isInsideScrollable) {
+        e.preventDefault();
+      }
+    }
+  }
 });
 
 window.addEventListener('scroll', () => {
-  updateTargetPosition();
+  if (isHudHiddenGlobal) {
+    updateTargetPosition();
+  }
 }, { passive: true });
 
 // 5. LIGHTING ARCHITECTURE (Dramatic 50/50 Half-Day & Half-Night Setup)
@@ -457,7 +520,7 @@ const moonTexture = textureLoader.load('../texture/moons/luna.jpg');
 moonTexture.colorSpace = THREE.SRGBColorSpace;
 moonTexture.anisotropy = Math.min(8, maxAnisotropy);
 
-const moonGeometry = new THREE.SphereGeometry(0.26, 64, 64);
+const moonGeometry = new THREE.SphereGeometry(0.26, 48, 48);
 const moonMaterial = new THREE.MeshStandardMaterial({
   map: moonTexture,
   bumpMap: moonTexture,
@@ -545,9 +608,13 @@ let moonOrbitAngle = 0;
 let isDistanceActive = false;
 let distanceLineOpacity = 0.0;
 
+function updateMoonVisibility() {
+  targetMoonScale = isMoonActive ? 1.0 : 0.0;
+}
+
 window.addEventListener('moon-toggle', (e) => {
   isMoonActive = e.detail.isMoonActive;
-  targetMoonScale = isMoonActive ? 1.0 : 0.0;
+  updateMoonVisibility();
 });
 
 // =========================================================
@@ -782,21 +849,40 @@ controls.minDistance = 2.0;
 controls.maxDistance = 18.0;
 controls.enablePan = true;
 controls.autoRotate = false;
+hardenOrbitControls(controls);
 
-// RESIZE LISTENER
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
+// Synchronize canvas aspect ratio and viewport size cleanly (prevents oval stretching on mobile)
+function syncCanvasViewport() {
+  const { width, height } = getViewportDimensions();
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height, false);
   updateTargetPosition();
-});
+}
+
+// RESIZE LISTENERS
+window.addEventListener('resize', syncCanvasViewport);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncCanvasViewport);
+}
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(syncCanvasViewport).observe(canvas);
+}
 
 // =========================================================
-// 14. MAIN ANIMATION LOOP
+// 14. MAIN ANIMATION LOOP (WITH VISIBILITY PAUSE & CONTEXT LOSS GUARD)
 // =========================================================
+let mainAnimId = null;
+let isMainPaused = document.hidden;
+let isContextLost = false;
+
 function animate() {
-  requestAnimationFrame(animate);
+  if (isMainPaused || isContextLost) {
+    mainAnimId = null;
+    return;
+  }
+  mainAnimId = requestAnimationFrame(animate);
   controls.update();
 
   const elapsedTime = performance.now() * 0.001;
@@ -817,6 +903,9 @@ function animate() {
   clouds.rotation.y += baseRotation * 1.4;
 
   // Smooth Moon scaling interpolation & 3D orbital revolution
+  // Moon remains active until the user toggles it off
+  const shouldShowMoon = isMoonActive;
+  targetMoonScale = shouldShowMoon ? 1.0 : 0.0;
   moonCurrentScale += (targetMoonScale - moonCurrentScale) * 0.08;
   moonMesh.scale.setScalar(moonCurrentScale);
   moonMesh.visible = moonCurrentScale > 0.005;
@@ -836,9 +925,12 @@ function animate() {
 
     // Update Moon Distance Badge position (midpoint)
     moonDistBadge.position.set(moonMesh.position.x * 0.5, moonMesh.position.y * 0.5 + 0.28, moonMesh.position.z * 0.5);
+  } else {
+    moonDistLine.visible = false;
+    moonDistBadge.visible = false;
   }
 
-  // Smooth Moon Distance Measuring Line & Badge (Strictly visible ONLY when Distance tag is selected AND Moon is active)
+  // Smooth Moon Distance Measuring Line & Badge (Visible when Distance tag is selected AND Moon is active)
   const shouldShowMoonDist = isDistanceActive && isMoonActive;
   const targetDistanceLineOpacity = shouldShowMoonDist ? 1.0 : 0.0;
   distanceLineOpacity += (targetDistanceLineOpacity - distanceLineOpacity) * 0.10;
@@ -886,7 +978,51 @@ function animate() {
   lightDirection.copy(directionalLight.position).normalize();
   renderer.render(scene, camera);
 }
-animate();
+
+function startMainLoop() {
+  if (!isMainPaused && !isContextLost && mainAnimId === null) {
+    mainAnimId = requestAnimationFrame(animate);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  isMainPaused = document.hidden;
+  if (isMainPaused) {
+    if (mainAnimId !== null) {
+      cancelAnimationFrame(mainAnimId);
+      mainAnimId = null;
+    }
+  } else {
+    startMainLoop();
+  }
+});
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  isContextLost = true;
+  if (mainAnimId !== null) {
+    cancelAnimationFrame(mainAnimId);
+    mainAnimId = null;
+  }
+}, false);
+
+canvas.addEventListener('webglcontextrestored', () => {
+  isContextLost = false;
+  syncCanvasViewport();
+  startMainLoop();
+}, false);
+
+window.addEventListener('pagehide', () => {
+  if (mainAnimId !== null) cancelAnimationFrame(mainAnimId);
+  controls.dispose();
+  dayTexture.dispose();
+  nightTexture.dispose();
+  cloudsTexture.dispose();
+  moonTexture.dispose();
+  renderer.dispose();
+});
+
+startMainLoop();
 
 // =========================================================
 // 15. STANDALONE DATA SECTION 3D MOON SHOWCASE ENGINE
@@ -969,6 +1105,7 @@ if (moonSectionCanvas && moonCanvasWrapper) {
   moonControls.autoRotateSpeed = 0.85;
   moonControls.minPolarAngle = Math.PI * 0.28;
   moonControls.maxPolarAngle = Math.PI * 0.72;
+  hardenOrbitControls(moonControls);
 
   // Responsive Resize Handler with ResizeObserver
   const handleMoonResize = () => {
@@ -1010,11 +1147,48 @@ if (moonSectionCanvas && moonCanvasWrapper) {
     moonSectionCanvas.style.opacity = '1';
   }
 
+  let moonShowcaseAnimId = null;
   function animateMoonShowcase() {
-    requestAnimationFrame(animateMoonShowcase);
-    if (!isMoonInView) return; // Saves GPU & eliminates background bugs
+    if (!isMoonInView || document.hidden) {
+      moonShowcaseAnimId = null;
+      return;
+    }
+    moonShowcaseAnimId = requestAnimationFrame(animateMoonShowcase);
     moonControls.update();
     moonRen.render(moonScene, moonCam);
   }
-  animateMoonShowcase();
+
+  function startMoonShowcaseLoop() {
+    if (isMoonInView && !document.hidden && moonShowcaseAnimId === null) {
+      moonShowcaseAnimId = requestAnimationFrame(animateMoonShowcase);
+    }
+  }
+
+  if (window.IntersectionObserver) {
+    const showcaseVisObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          startMoonShowcaseLoop();
+        } else if (moonShowcaseAnimId !== null) {
+          cancelAnimationFrame(moonShowcaseAnimId);
+          moonShowcaseAnimId = null;
+        }
+      });
+    }, { threshold: 0.05 });
+    showcaseVisObserver.observe(moonCanvasWrapper);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && moonShowcaseAnimId !== null) {
+      cancelAnimationFrame(moonShowcaseAnimId);
+      moonShowcaseAnimId = null;
+    } else if (!document.hidden && isMoonInView) {
+      startMoonShowcaseLoop();
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (moonShowcaseAnimId !== null) cancelAnimationFrame(moonShowcaseAnimId);
+    moonControls.dispose();
+    moonRen.dispose();
+  });
+  startMoonShowcaseLoop();
 }
