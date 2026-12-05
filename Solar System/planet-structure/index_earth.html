@@ -24,7 +24,7 @@
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <canvas id="Earth"></canvas>
-  <!-- Navigation -->
+  <!-- [NAVIGATION SECTION] -->
   <nav class="navbar">
     <div class="logo" onclick="window.location.href = '../../index.html'">
       <img src="../../Assets/Rocket_Icon.png" onerror="this.src = '/Space Exploration/Assets/Rocket_Icon.png'"
@@ -55,7 +55,7 @@
       </a>
     </div>
   </nav>
-  <!-- Hero & Telemetry HUD -->
+  <!-- [HERO SECTION] -->
   <section class="planet-hero-section" id="heroSection">
     <div class="hud-section">
       
@@ -481,7 +481,7 @@
     </div>
   </section>
 
-  <!-- Footer -->
+  <!-- [FOOTER SECTION] -->
   <footer class="planet-footer" id="planetFooter">
     <div class="footer-container">
       
@@ -520,13 +520,13 @@
     </div>
   </footer>
 
-  <!-- Scripts & 3D Scene -->
-  <script type="importmap">
+  <!-- THREE.JS IMPORTMAP -->
+ <script type="importmap">
       {
         "imports": {
-          "three": "../node_modules/three/build/three.module.js",
-          "orbitalControls": "../node_modules/three/examples/jsm/controls/OrbitControls.js",
-          "webgl": "../node_modules/three/examples/jsm/capabilities/WebGL.js"
+          "three": "../node_modules/three/three.module.js",
+          "orbitalControls": "../node_modules/three/examples/OrbitControls.js",
+          "webgl": "../node_modules/three/examples/WebGL.js"
         }
       }
     </script>
