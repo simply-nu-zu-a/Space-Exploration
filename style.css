@@ -1105,7 +1105,7 @@ body {
 
 .dossier-body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(245px, 20.5vw, 275px);
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 26vw, 355px);
   align-items: stretch;
   gap: clamp(14px, 2vw, 1.8rem);
   padding: clamp(12px, 2vw, 1.8rem);
@@ -1633,49 +1633,49 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding: 11px 13px;
+    padding: 13px 16px;
   }
 
   .shuttle-title-row {
-    margin-bottom: 6px;
+    margin-bottom: 7px;
   }
 
   .shuttle-title-row h3 {
-    font-size: clamp(0.68rem, 0.88vw, 0.84rem);
-    letter-spacing: 0.7px;
+    font-size: clamp(0.8rem, 0.96vw, 0.92rem);
+    letter-spacing: 0.9px;
   }
 
   .shuttle-text {
-    font-size: clamp(0.68rem, 0.78vw, 0.74rem);
-    line-height: 1.4;
-    letter-spacing: 0.1px;
-    margin-bottom: 10px;
+    font-size: clamp(0.72rem, 0.82vw, 0.78rem);
+    line-height: 1.45;
+    letter-spacing: 0.15px;
+    margin-bottom: 11px;
   }
 
   .shuttle-specs-grid {
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 7px;
+    margin-bottom: 11px;
   }
 
   .spec-cell {
-    padding: 6px 6px;
+    padding: 7px 8px;
     gap: 2px;
   }
 
   .spec-k {
-    font-size: 0.55rem;
-    letter-spacing: 0.5px;
+    font-size: 0.58rem;
+    letter-spacing: 0.65px;
   }
 
   .spec-v {
-    font-size: 0.68rem;
-    letter-spacing: 0.4px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
   }
 
   .shuttle-launch-link {
     margin-top: auto;
-    padding: 8px 12px;
-    font-size: 0.68rem;
+    padding: 9px 14px;
+    font-size: 0.7rem;
   }
 }
 
