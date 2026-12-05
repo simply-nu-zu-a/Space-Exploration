@@ -22,9 +22,7 @@
   <canvas id="Earth"></canvas>
   <div class="cosmic-vignette" aria-hidden="true"></div>
 
-  <!---------------------
-    |  NAVIGATION SECTION  |
-    ---------------------->
+ <!-- [NAVIGATION SECTION] -->
   <header class="header-container">
     <nav class="navbar" id="navbar">
       <a href="index.html" class="logo" id="navLogo">
@@ -57,9 +55,7 @@
     </nav>
   </header>
 
-  <!---------------
-      HERO SECTION  |
-    ---------------->
+<!-- [HERO SECTION] -->
   <main class="hero_section">
     <div class="hero-content-wrapper">
       <div class="hero-title-group">
@@ -109,13 +105,11 @@
     </div>
   </main>
 
-  <!----------------
-      FOOTER SECTION  |
-    ------------------>
+<!-- [FOOTER SECTION] -->
   <footer class="footer-container" id="mainFooter">
     <div class="footer-card">
-      <!-- Telemetry Items Cluster -->
       <div class="telemetry-group">
+        
         <!-- Item 1: Systems Nominal -->
         <div class="telemetry-item item-systems">
           <span class="status-pulse-dot"></span>
@@ -147,8 +141,7 @@
           <span class="telem-value status-standby" id="liveUtcClock">00:00:00 UTC</span>
         </div>
       </div>
-
-      <!-- Right Side: Copyright -->
+      
       <div class="footer-meta-group">
         <span class="copyright-text">© 2026 SPACE EXPLORATION<span class="copyright-rights"> &nbsp;•&nbsp; ALL RIGHTS
             RESERVED</span></span>
@@ -156,9 +149,7 @@
     </div>
   </footer>
 
-  <!------------
-      DATA PANEL |
-    ------------->
+  <!-- [DATA PANEL] -->
   <div class="dossier-modal" id="atmosphereModal" aria-hidden="true">
     <div class="dossier-backdrop" id="modalBackdrop"></div>
 
@@ -177,6 +168,7 @@
         </button>
       </div>
 
+      <!-- Right Column: Spacecraft Archive -->
       <div class="dossier-body">
         <div class="shuttle-column">
           <div class="column-header">
@@ -241,7 +233,7 @@
           </div>
         </div>
 
-        <!-- Right Column: Atmospheric Strata Navigator & Dossier -->
+        <!-- Left Column: Atmospheric Strata Dossier -->
         <div class="strata-column">
           <div class="column-header">
             <span>ATMOSPHERIC STRATA</span>
@@ -270,10 +262,8 @@
               <span>EXOSPHERE</span>
             </button>
           </div>
-
           <div class="stratum-content-card" id="stratumCard">
-
-            <!-- Info & Telemetry of Atmospheric Layer -->
+            
             <div class="stratum-info-side">
               <div class="stratum-tag-row">
                 <span class="layer-pill" id="stratumLayerPill">STRATUM 01 - SURFACE BOUNDARY</span>
@@ -343,21 +333,17 @@
     </div>
   </div>
 
-  <!--------------------
-    |  THREE.JS IMPORTS  |
-    --------------------->
+ <!-- THREE.JS IMPORTMAPS -->
   <script type="importmap">
       {
         "imports": {
-          "three": "./Solar System/node_modules/three/build/three.module.js",
-          "orbitalControls": "./Solar System/node_modules/three/examples/jsm/controls/OrbitControls.js",
-          "webgl": "./Solar System/node_modules/three/examples/jsm/capabilities/WebGL.js",
-          "gltfLoader": "./Solar System/node_modules/three/examples/jsm/loaders/GLTFLoader.js"
+          "three": "./Solar System/node_modules/three/three.module.js",
+          "orbitalControls": "./Solar System/node_modules/three/examples/OrbitControls.js",
+          "webgl": "./Solar System/node_modules/three/examples/WebGL.js",
+          "gltfLoader": "./Solar System/node_modules/three/examples/GLTFLoader.js"
         }
       }
-    </script>
-
+  </script>
   <script type="module" src="./homepage.js"></script>
 </body>
-
 </html>
