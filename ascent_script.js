@@ -1090,11 +1090,11 @@ function updateTimelineUI(time, elapsed = 0) {
       }
       if (missionPhaseLabel) {
         if (time < 1.8) {
-          missionPhaseLabel.textContent = `COUNTDOWN IN PROGRESS // T-0${remainingSec}s`;
+          missionPhaseLabel.textContent = `COUNTDOWN IN PROGRESS - T-0${remainingSec}s`;
         } else if (time < 3.8) {
-          missionPhaseLabel.textContent = `MAIN ENGINE IGNITION . T-0${remainingSec}s`;
+          missionPhaseLabel.textContent = `MAIN ENGINE IGNITION - T-0${remainingSec}s`;
         } else {
-          missionPhaseLabel.textContent = `SRB IGNITION COMMENCED // T-01s`;
+          missionPhaseLabel.textContent = `SRB IGNITION COMMENCED - T-01s`;
         }
       }
       if (deckSubStatus) {
@@ -1123,28 +1123,28 @@ function updateTimelineUI(time, elapsed = 0) {
       }
       if (missionPhaseLabel) {
         if (time < STRATOSPHERE_START_TIME) {
-          missionPhaseLabel.textContent = `TROPOSPHERE ASCENT // T+0${(time - 5.0).toFixed(1)}s`;
+          missionPhaseLabel.textContent = `TROPOSPHERE ASCENT - T+0${(time - 5.0).toFixed(1)}s`;
         } else if (time < MESOSPHERE_START_TIME) {
-          missionPhaseLabel.textContent = `STRATOSPHERE // MACH 3.5 // T+0${(time - 5.0).toFixed(1)}s`;
+          missionPhaseLabel.textContent = `STRATOSPHERE · MACH 3.5 - T+0${(time - 5.0).toFixed(1)}s`;
         } else if (time < THERMOSPHERE_START_TIME) {
-          missionPhaseLabel.textContent = `MESOSPHERE // METEOR ZONE // T+${(time - 5.0).toFixed(1)}s`;
+          missionPhaseLabel.textContent = `MESOSPHERE · METEOR ZONE - T+${(time - 5.0).toFixed(1)}s`;
         } else if (time < EXOSPHERE_START_TIME) {
-          missionPhaseLabel.textContent = `THERMOSPHERE // AURORA ZONE // T+${(time - 5.0).toFixed(1)}s`;
+          missionPhaseLabel.textContent = `THERMOSPHERE · AURORA ZONE - T+${(time - 5.0).toFixed(1)}s`;
         } else {
-          missionPhaseLabel.textContent = `EXOSPHERE // ORBITAL EDGE // T+${(time - 5.0).toFixed(1)}s`;
+          missionPhaseLabel.textContent = `EXOSPHERE · ORBITAL EDGE - T+${(time - 5.0).toFixed(1)}s`;
         }
       }
       if (deckSubStatus) {
         if (time >= EXOSPHERE_START_TIME) {
-          deckSubStatus.textContent = "ALTITUDE: 600+ KM // ORBITAL VELOCITY: 28,000 KM/H";
+          deckSubStatus.textContent = "ALTITUDE: 600+ KM · ORBITAL VELOCITY: 28,000 KM/H";
         } else if (time >= THERMOSPHERE_START_TIME) {
-          deckSubStatus.textContent = "ALTITUDE: 85-600 KM // KÁRMÁN LINE CLEARED";
+          deckSubStatus.textContent = "ALTITUDE: 85-600 KM · KÁRMÁN LINE CLEARED";
         } else if (time >= MESOSPHERE_START_TIME) {
-          deckSubStatus.textContent = "ALTITUDE: 50-85 KM // VELOCITY: MACH 12.0";
+          deckSubStatus.textContent = "ALTITUDE: 50-85 KM · VELOCITY: MACH 12.0";
         } else if (time >= STRATOSPHERE_START_TIME) {
-          deckSubStatus.textContent = "ALTITUDE: 12-50 KM // SUPERSONIC CRUISE";
+          deckSubStatus.textContent = "ALTITUDE: 12-50 KM · SUPERSONIC CRUISE";
         } else {
-          deckSubStatus.textContent = "ALTITUDE: 0-12 KM // VERTICAL ASCENT";
+          deckSubStatus.textContent = "ALTITUDE: 0-12 KM · VERTICAL ASCENT";
         }
       }
     }
@@ -1291,9 +1291,9 @@ function setCameraMode(mode) {
   }
 }
 
-// ---------------------------------------------------------
+// -------------------------------------------
 // 13. ATMOSPHERIC STRATA & BACKGROUND ENGINE
-// ---------------------------------------------------------
+// -------------------------------------------
 let showStrataLines = true;
 let selectedLayerId = "troposphere";
 const STRATA_SECTIONS = [
@@ -1304,7 +1304,7 @@ const STRATA_SECTIONS = [
     alt: "12 – 50 km",
     yStart: 0.56,
     yEnd: 0.74,
-    boundaryLabel: "12 KM // TROPOPAUSE · STRATOSPHERE",
+    boundaryLabel: "12 KM · TROPOPAUSE  STRATOSPHERE",
     leftTag: "ALT: 12 KM"
   },
   {
@@ -1314,7 +1314,7 @@ const STRATA_SECTIONS = [
     alt: "0 – 12 km",
     yStart: 0.74,
     yEnd: 1.00,
-    boundaryLabel: "0 KM // SURFACE LAUNCHPAD COMPLEX 39A (STANDBY)",
+    boundaryLabel: "0 KM · SURFACE LAUNCHPAD COMPLEX 39A (STANDBY)",
     leftTag: "ALT: 0.00 KM"
   }
 ];
