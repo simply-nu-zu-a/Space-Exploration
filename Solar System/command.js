@@ -14,7 +14,7 @@ const detailAnalysis = document.getElementById("detailAnalysis");
 const closeDetailBtn = document.getElementById("closeDetailBtn");
 const infoCards = document.querySelectorAll(".info-card");
 
-let isHudHidden = false;
+let isHudHidden = content ? content.classList.contains("hud-collapsed") : false;
 let activeMetric = null;
 
 // Determine Current Planet (default to earth)
@@ -1006,8 +1006,9 @@ if (infoBtn && content) {
     content.classList.toggle("hud-collapsed", isHudHidden);
 
     if (infoLabel) {
-      infoLabel.textContent = isHudHidden ? "Show HUD" : "Telemetry HUD";
+      infoLabel.textContent = isHudHidden ? "Telemetry HUD" : "Hide HUD";
     }
+    infoBtn.setAttribute("aria-expanded", String(!isHudHidden));
 
     if (isHudHidden) {
       infoBtn.classList.add("btn-active-hidden");
@@ -1015,6 +1016,10 @@ if (infoBtn && content) {
     } else {
       infoBtn.classList.remove("btn-active-hidden");
     }
+
+    infoBtn.classList.remove("is-switching");
+    void infoBtn.offsetWidth;
+    infoBtn.classList.add("is-switching");
 
     // Notify Three.js to center or offset Planet
     window.dispatchEvent(
